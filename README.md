@@ -32,12 +32,22 @@ A k6-based performance testing project that simulates concurrent load against a 
 
 1. Install [k6](https://k6.io/docs/get-started/installation/)
 2. Clone this repo
-3. Update `config.js` with your own target API and Jira credentials (use environment variables or a local, gitignored config in practice — do not commit real credentials)
-4. Run a test:
+3. Set Jira credentials in the environment; never put real credentials in source files:
+   ```sh
+   export JIRA_USERNAME='your-jira-email'
+   export JIRA_API_TOKEN='your-new-jira-api-token'
    ```
+4. Run a test:
+   ```sh
    k6 run createPosts.js
    ```
 
+The Jira integration reads `JIRA_USERNAME` and `JIRA_API_TOKEN` from k6's `__ENV`. Keep local secret files out of version control; `secrets.js` is gitignored.
+
+## Security incident response
+
+If a credential was ever committed, treat it as compromised and revoke it immediately. Removing a secret from the current files does not remove it from earlier commits; removing it from the commit history requires a coordinated history rewrite and force-push, and existing clones or forks may still retain the old commit.
+
 ## Note
 
-This project targets a public test API (JSONPlaceholder) for demonstration purposes — the same load testing and CI/Jira-integration pattern is built to be reusable against any REST API by updating `config.js`.
+This project targets a public test API (JSONPlaceholder) for demonstration purposes — the same load testing and CI/Jira-integration pattern is built to be reusable against any REST API by updating the configuration.
